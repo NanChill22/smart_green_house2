@@ -1,0 +1,150 @@
+/* Custom CSS for Smart Green House - Modern Design */
+
+:root {
+    --primary-color: #28a745; 
+    --secondary-color: #6c757d;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --font-family-sans-serif: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+}
+
+body {
+    font-family: var(--font-family-sans-serif);
+    background-color: var(--light-color);
+    color: var(--dark-color);
+}
+
+.wrapper {
+    display: flex;
+    flex-direction: column; /* Added to make it a column container */
+    width: 100%;
+    min-height: 100vh;
+}
+
+.main-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 250px;
+    background-color: #fff;
+    z-index: 1050;
+    transition: width 0.3s ease-in-out, left 0.3s ease-in-out;
+}
+
+.brand-link {
+    display: block;
+    padding: 1rem;
+    text-align: center;
+    color: var(--dark-color);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sidebar {
+    padding: 1rem;
+}
+
+.nav-sidebar .nav-item {
+    margin-bottom: 0.5rem;
+}
+
+.nav-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: var(--dark-color);
+    border-radius: 0.25rem;
+    transition: background-color 0.3s ease;
+}
+
+.nav-sidebar .nav-link:hover {
+    background-color: var(--light-color);
+}
+
+.nav-sidebar .nav-link.active {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.nav-sidebar .nav-icon {
+    margin-right: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.nav-header {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+    text-transform: uppercase;
+}
+
+.content-wrapper {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    transition: margin-left 0.3s ease-in-out;
+    flex-grow: 1; /* Added to make content area fill available space */
+    padding-bottom: 20px; /* Adjust as needed, give some padding before footer */
+    min-height: 0; /* Ensures content-wrapper can shrink as needed */
+    overflow: auto; /* Allows scrolling within content if it exceeds available height */
+}
+
+.main-header {
+    background-color: #fff;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem;
+    z-index: 1030;
+}
+
+.main-footer {
+    /* Removed fixed positioning for sticky footer behavior */
+    /* position: fixed; */ 
+    /* bottom: 0; */
+    margin-left: 250px; /* Adjusted to align with content-wrapper */
+    width: calc(100% - 250px);
+    background-color: var(--light-color);
+    padding: 1rem;
+    border-top: 1px solid #dee2e6;
+    transition: margin-left 0.3s ease-in-out;
+    z-index: 1000;
+}
+
+/* Collapsed Sidebar Styles */
+body.sidebar-collapse .main-sidebar {
+    width: 80px;
+}
+
+body.sidebar-collapse .content-wrapper,
+body.sidebar-collapse .main-footer {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+}
+
+body.sidebar-collapse .brand-text,
+body.sidebar-collapse .nav-sidebar p,
+body.sidebar-collapse .nav-header {
+    display: none;
+}
+
+body.sidebar-collapse .nav-sidebar .nav-link {
+    justify-content: center;
+}
+
+@media (max-width: 767px) {
+    body:not(.sidebar-open) .main-sidebar {
+        /* transform: translateX(-250px); */
+        left: -250px;
+    }
+
+    body.sidebar-open .main-sidebar {
+        /* transform: translateX(0); */
+        left: 0;
+    }
+    
+    .content-wrapper,
+    .main-footer {
+        margin-left: 0;
+        width: 100%;
+    }
+}
