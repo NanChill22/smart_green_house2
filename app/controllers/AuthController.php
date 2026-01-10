@@ -2,35 +2,31 @@
 
 require_once __DIR__ . '/../models/User.php';
 
+
 class AuthController
 {
     private User $userModel;
-
-    public function __construct()
-    {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+    protected $db;
+    
+        public function __construct()
+        {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+            
+            $this->userModel = new User();
         }
 
-        $this->userModel = new User();
-    }
-
-    /**
-     * Show login page
-     */
+    /* ================= LOGIN ================= */
     public function login()
     {
         if (isset($_SESSION['user_id'])) {
             header('Location: ' . BASE_URL . 'dashboard');
             exit;
         }
-
-        require_once __DIR__ . '/../views/auth/login.php';
+        require __DIR__ . '/../views/auth/login.php';
     }
 
-    /**
-     * Handle login
-     */
     public function authenticate()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -38,21 +34,27 @@ class AuthController
             exit;
         }
 
-        $email    = $_POST['username'] ?? ''; // INPUT LOGIN PAKAI EMAIL
+        $email = $_POST['username'] ?? '';
         $password = $_POST['password'] ?? '';
 
-        if (empty($email) || empty($password)) {
+        if (!$email || !$password) {
             $error = 'Email dan password wajib diisi.';
             require __DIR__ . '/../views/auth/login.php';
             return;
         }
 
-        // 🔥 PANGGIL METHOD YANG BENAR
         $user = $this->userModel->findByEmail($email);
 
         if ($user && password_verify($password, $user['password'])) {
 
-            $_SESSION['user_id']   = $user['id'];
+            // Optional: cek email verification
+            if (isset($user['email_verified_at']) && $user['email_verified_at'] === null) {
+                $error = 'Email belum diverifikasi. Cek inbox email Anda.';
+                require __DIR__ . '/../views/auth/login.php';
+                return;
+            }
+
+            $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_nama'] = $user['nama'];
             $_SESSION['user_role'] = $user['role'];
 
@@ -64,70 +66,93 @@ class AuthController
         require __DIR__ . '/../views/auth/login.php';
     }
 
-    /**
-     * Logout
-     */
+/* ================= REGISTER ================= */
+/* ================= REGISTER ================= */
+public function register()
+{
+    // Jika sudah login, redirect ke dashboard
+    if (isset($_SESSION['user_id'])) {
+        header('Location: ' . BASE_URL . 'dashboard');
+        exit;
+    }
+
+    $errors = [];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        // Ambil data dari form
+        $nama     = trim($_POST['nama'] ?? '');
+        $email    = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $confirm  = $_POST['konfirmasi_password'] ?? '';
+
+        // ===== VALIDASI =====
+        if ($nama === '') {
+            $errors[] = 'Nama wajib diisi';
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Email tidak valid';
+        }
+
+        if (strlen($password) < 6) {
+            $errors[] = 'Password minimal 6 karakter';
+        }
+
+        if ($password !== $confirm) {
+            $errors[] = 'Konfirmasi password tidak cocok';
+        }
+
+        // ===== CEK EMAIL SUDAH TERDAFTAR =====
+        if (empty($errors) && $this->userModel->findByEmail($email)) {
+            $errors[] = 'Email sudah terdaftar';
+        }
+
+        // ===== SIMPAN USER =====
+        if (empty($errors)) {
+            // Optional: buat token verifikasi email
+            $token = bin2hex(random_bytes(16));
+
+            $this->userModel->createWithVerification(
+                $nama,
+                $email,
+                $password,
+                'user',    // default role
+                $token     // token verifikasi
+            );
+
+            // Di sini bisa kirim email verifikasi jika mau
+
+            // Redirect ke halaman login
+            $_SESSION['success'] = 'Registrasi berhasil! Silakan cek email untuk verifikasi.';
+            header('Location: ' . BASE_URL . 'auth/login');
+            exit;
+        }
+    }
+
+    // Kirim $errors ke view
+    require __DIR__ . '/../views/auth/register.php';
+}
+
+
+    /* ================= VERIFY EMAIL ================= */
+    public function verify()
+    {
+        $token = $_GET['token'] ?? '';
+
+        if ($token && $this->userModel->verifyEmail($token)) {
+            echo "Email berhasil diverifikasi. <a href='" . BASE_URL . "auth/login'>Login</a>";
+            return;
+        }
+
+        echo "Token tidak valid atau sudah digunakan.";
+    }
+
+    /* ================= LOGOUT ================= */
     public function logout()
     {
         session_destroy();
         header('Location: ' . BASE_URL . 'auth/login');
-        exit;
-    }
-
-    /**
-     * Show register page
-     */
-    public function register()
-    {
-        require_once __DIR__ . '/../views/auth/register.php';
-    }
-
-    /**
-     * Handle register
-     */
-    public function store()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: ' . BASE_URL . 'auth/register');
-            exit;
-        }
-
-        $nama      = $_POST['nama'] ?? '';
-        $email     = $_POST['email'] ?? '';
-        $password  = $_POST['password'] ?? '';
-        $konfirmasi= $_POST['konfirmasi_password'] ?? '';
-        $role      = 'petani'; // SESUAI ENUM DB
-
-        $errors = [];
-
-        if (!$nama || !$email || !$password || !$konfirmasi) {
-            $errors[] = 'Semua field wajib diisi.';
-        }
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Format email tidak valid.';
-        }
-
-        if (strlen($password) < 8) {
-            $errors[] = 'Password minimal 8 karakter.';
-        }
-
-        if ($password !== $konfirmasi) {
-            $errors[] = 'Konfirmasi password tidak cocok.';
-        }
-
-        if ($this->userModel->findByEmail($email)) {
-            $errors[] = 'Email sudah terdaftar.';
-        }
-
-        if ($errors) {
-            require __DIR__ . '/../views/auth/register.php';
-            return;
-        }
-
-        $this->userModel->create($nama, $email, $password, $role);
-
-        header('Location: ' . BASE_URL . 'auth/login?status=registered');
         exit;
     }
 }

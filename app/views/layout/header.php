@@ -72,15 +72,6 @@
                         </a>
                     </li>
                 <?php endif; ?>
-
-                <li class="nav-item">
-                    <a href="<?= BASE_URL ?>dashboard/laporanharian"
-                       class="nav-link <?= ($title === 'Laporan Harian') ? 'active' : '' ?>">
-                        <i class="bi bi-calendar-check"></i> Laporan Harian
-                    </a>
-                </li>
-
-
             </ul>
         <?php endif; ?>
     </aside>
@@ -110,6 +101,6 @@
                 <?php endif; ?>
             </div>
         </nav>
-
         <!-- MAIN CONTENT -->
         <main class="container-fluid p-4">
+    

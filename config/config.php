@@ -8,6 +8,8 @@ define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'smart_green_house');
+// config.php
+require_once __DIR__ . '/../app/helpers/csrf.php';
 
 // =====================================================================
 //  BASE URL
@@ -76,4 +78,49 @@ function view($view, $data = [])
     }
     
     require_once __DIR__ . '/../app/views/layout/footer.php';
+
+
+// ==================== CSRF HELPER ====================
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+}
+
+
+function csrf_verify(string $token): bool
+{
+    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
+// function getDbConnection(): PDO
+// {
+//     $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+//     $options = [
+//         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+//         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+//         PDO::ATTR_EMULATE_PREPARES => false,
+//     ];
+
+//     try {
+//         return new PDO($dsn, DB_USER, DB_PASS, $options);
+//     } catch (PDOException $e) {
+//         die('Koneksi database gagal: ' . $e->getMessage());
+//     }
+// }
+
+
 }

@@ -26,7 +26,7 @@ class Sensor
     }
     public function getDeviceLog()
     {
-        $stmt = $this->pdo->query('SELECT pompa_status, kipas_status, last_updated FROM device_status ORDER BY last_updated DESC LIMIT 1');
+        $stmt = $this->pdo->query('SELECT pompa_status, kipas_status, updated_at FROM device_status ORDER BY updated_at DESC LIMIT 1');
         return $stmt->fetch();
     }
 
@@ -114,6 +114,12 @@ class Sensor
     {
         $stmt = $this->pdo->prepare('SELECT suhu, kelembaban, kelembaban_tanah, created_at FROM sensor_data WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY) ORDER BY created_at ASC');
         $stmt->bindValue(1, $days, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+    public function getAllPreset()
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM control_settings');
         $stmt->execute();
         return $stmt->fetchAll();
     }

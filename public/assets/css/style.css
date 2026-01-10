@@ -1,44 +1,71 @@
-/* Custom CSS for Smart Green House - Modern Design */
+/* =====================================================
+   Smart Green House – Native Modern UI (PHP Friendly)
+===================================================== */
 
 :root {
-    --primary-color: #28a745; 
+    --primary-color: #2ecc71;
+    --primary-soft: rgba(46, 204, 113, 0.15);
     --secondary-color: #6c757d;
-    --light-color: #f8f9fa;
-    --dark-color: #343a40;
-    --font-family-sans-serif: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    --light-color: #f4f7fb;
+    --dark-color: #2c3e50;
+    --border-color: #e5e9f2;
+
+    --radius-lg: 18px;
+    --radius-md: 14px;
+
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.12);
+
+    --font-sans: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ================================
+   Reset ringan (native)
+================================ */
+
+* {
+    box-sizing: border-box;
 }
 
 body {
-    font-family: var(--font-family-sans-serif);
-    background-color: var(--light-color);
+    margin: 0;
+    font-family: var(--font-sans);
+    background: linear-gradient(180deg, #f4f7fb, #eef2f7);
     color: var(--dark-color);
 }
 
+/* ================================
+   Layout Wrapper
+================================ */
+
 .wrapper {
-    display: flex;
-    flex-direction: column; /* Added to make it a column container */
-    width: 100%;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
+
+/* ================================
+   Sidebar
+================================ */
 
 .main-sidebar {
     position: fixed;
     top: 0;
     left: 0;
-    height: 100vh;
     width: 250px;
-    background-color: #fff;
-    z-index: 1050;
-    transition: width 0.3s ease-in-out, left 0.3s ease-in-out;
+    height: 100vh;
+    background: #ffffff;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.06);
+    transition: width 0.3s ease;
+    z-index: 1000;
 }
 
 .brand-link {
     display: block;
-    padding: 1rem;
-    text-align: center;
-    color: var(--dark-color);
+    padding: 1.25rem;
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: 700;
+    color: var(--primary-color);
     text-decoration: none;
 }
 
@@ -46,71 +73,208 @@ body {
     padding: 1rem;
 }
 
-.nav-sidebar .nav-item {
-    margin-bottom: 0.5rem;
+.nav-sidebar {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
-.nav-sidebar .nav-link {
+.nav-sidebar .nav-item {
+    margin-bottom: 0.4rem;
+}
+
+/* =====================================================
+   Smart Green House – Sidebar Modern (FULL & SYNC)
+===================================================== */
+
+:root {
+    --primary-color: #2ecc71;
+    --primary-soft: rgba(46, 204, 113, 0.15);
+    --secondary-color: #6c757d;
+    --light-bg: #f4f7fb;
+    --dark-color: #2c3e50;
+
+    --radius-lg: 18px;
+    --radius-md: 14px;
+
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.12);
+
+    --font-sans: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ================================
+   Base
+================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: var(--font-sans);
+    background: linear-gradient(180deg, #f4f7fb, #eef2f7);
+    color: var(--dark-color);
+}
+
+/* ================================
+   Layout
+================================ */
+
+.content-wrapper {
+    margin-left: 240px;
+    transition: margin-left 0.3s ease;
+}
+
+/* ================================
+   Sidebar
+================================ */
+
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ffffff, #f7f9fc);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    padding: 1.25rem 1rem;
+    transition: all 0.3s ease;
+}
+
+/* Brand */
+.sidebar h6 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-color);
     display: flex;
     align-items: center;
-    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ================================
+   Navigation
+================================ */
+
+.sidebar .nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar .nav-item {
+    margin-bottom: 0.35rem;
+}
+
+/* Nav Link */
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-md);
     color: var(--dark-color);
-    border-radius: 0.25rem;
-    transition: background-color 0.3s ease;
+    font-weight: 500;
+    text-decoration: none;
+    transition: 
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease,
+        box-shadow 0.25s ease;
 }
 
-.nav-sidebar .nav-link:hover {
-    background-color: var(--light-color);
+/* Icon */
+.sidebar .nav-link i {
+    font-size: 1.15rem;
 }
 
-.nav-sidebar .nav-link.active {
-    background-color: var(--primary-color);
-    color: #fff;
+/* Hover */
+.sidebar .nav-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary-color);
+    transform: translateX(4px);
 }
 
-.nav-sidebar .nav-icon {
-    margin-right: 0.5rem;
-    font-size: 1.2rem;
+/* Active */
+.sidebar .nav-link.active {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(46, 204, 113, 0.45);
 }
 
-.nav-header {
-    padding: 0.5rem 1rem;
-    font-size: 0.9rem;
-    color: var(--secondary-color);
-    text-transform: uppercase;
+/* ================================
+   Navbar (Top)
+================================ */
+
+.navbar {
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
 }
+
+/* ================================
+   Mobile Sidebar
+================================ */
+
+@media (max-width: 768px) {
+    .sidebar {
+        left: -240px;
+    }
+
+    .sidebar.show {
+        left: 0;
+    }
+
+    .content-wrapper {
+        margin-left: 0;
+    }
+}
+
+/* ================================
+   Smooth Animation
+================================ */
+
+.sidebar,
+.sidebar .nav-link,
+.content-wrapper {
+    transition: all 0.3s ease-in-out;
+}
+
+
+/* ================================
+   Content Area
+================================ */
 
 .content-wrapper {
     margin-left: 250px;
-    width: calc(100% - 250px);
-    transition: margin-left 0.3s ease-in-out;
-    flex-grow: 1; /* Added to make content area fill available space */
-    padding-bottom: 20px; /* Adjust as needed, give some padding before footer */
-    min-height: 0; /* Ensures content-wrapper can shrink as needed */
-    overflow: auto; /* Allows scrolling within content if it exceeds available height */
+    padding: 1.5rem;
+    flex: 1;
+    transition: margin-left 0.3s ease;
 }
 
 .main-header {
-    background-color: #fff;
-    border-bottom: 1px solid #dee2e6;
-    padding: 1rem;
-    z-index: 1030;
+    background: #ffffff;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 1.5rem;
 }
 
 .main-footer {
-    /* Removed fixed positioning for sticky footer behavior */
-    /* position: fixed; */ 
-    /* bottom: 0; */
-    margin-left: 250px; /* Adjusted to align with content-wrapper */
-    width: calc(100% - 250px);
-    background-color: var(--light-color);
-    padding: 1rem;
-    border-top: 1px solid #dee2e6;
-    transition: margin-left 0.3s ease-in-out;
-    z-index: 1000;
+    margin-left: 250px;
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--secondary-color);
+    transition: margin-left 0.3s ease;
 }
 
-/* Collapsed Sidebar Styles */
+/* ================================
+   Sidebar Collapse (Native JS)
+================================ */
+
 body.sidebar-collapse .main-sidebar {
     width: 80px;
 }
@@ -118,7 +282,6 @@ body.sidebar-collapse .main-sidebar {
 body.sidebar-collapse .content-wrapper,
 body.sidebar-collapse .main-footer {
     margin-left: 80px;
-    width: calc(100% - 80px);
 }
 
 body.sidebar-collapse .brand-text,
@@ -127,24 +290,131 @@ body.sidebar-collapse .nav-header {
     display: none;
 }
 
-body.sidebar-collapse .nav-sidebar .nav-link {
+body.sidebar-collapse .nav-link {
     justify-content: center;
 }
 
-@media (max-width: 767px) {
-    body:not(.sidebar-open) .main-sidebar {
-        /* transform: translateX(-250px); */
+/* ================================
+   Card
+================================ */
+
+.card {
+    background: linear-gradient(180deg, #ffffff, #f9fbff);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 1rem;
+}
+
+.card-header {
+    padding: 0.5rem 0 1rem;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* ================================
+   Stat Card
+================================ */
+
+.stat-card {
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 1.4rem 1rem;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* ================================
+   Text & Icon
+================================ */
+
+.stat-card h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-card i {
+    font-size: 1.4rem;
+}
+
+.stat-card p {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* ================================
+   Last Updated
+================================ */
+
+#last-updated {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--secondary-color);
+    text-align: center;
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media (max-width: 768px) {
+    .main-sidebar {
         left: -250px;
     }
 
     body.sidebar-open .main-sidebar {
-        /* transform: translateX(0); */
         left: 0;
     }
-    
+
     .content-wrapper,
     .main-footer {
         margin-left: 0;
-        width: 100%;
+        padding: 1rem;
+    }
+
+    .stat-card p {
+        font-size: 1.6rem;
+    }
+    /* tammbah dan hapus jenis tanaman */
+        .action-btn
+         {
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: 500;
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+         }
+             .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        text-decoration: none;
+    }
+
+    /* Jika ingin efek ikon sedikit lebih besar */
+    .action-btn i 
+    {
+        margin-right: 0.5rem;
+        font-size: 1.2rem;
     }
 }
+
+
+/* font tambahnaman */
+
+
+
+
+
+
+

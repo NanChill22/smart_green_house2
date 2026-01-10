@@ -16,10 +16,18 @@
 
 <div class="container-fluid py-4">
     <h1 class="h3 mb-4 text-center">🌱 Kontrol Smart Green House</h1>
-
+        <div class="container my-5 text-center">
+            <div class="d-inline-flex gap-3">
+                <a href="<?= BASE_URL . 'dashboard/tambahTanaman' ?>" class="btn btn-primary btn-lg action-btn">
+                    <i class="bi bi-plus-circle"></i> Tambah Tanaman
+                </a>
+                <a href="<?= BASE_URL . 'dashboard/hapusTanaman' ?>" class="btn btn-danger btn-lg action-btn">
+                    <i class="bi bi-trash"></i> Hapus Tanaman
+                </a>
+            </div>
+        </div>
     <div class="row g-4">
-
-        <!-- MODE & TANAMAN -->
+        <!-- MODE & PRESET -->
         <div class="col-md-6">
             <div class="card shadow h-100">
                 <div class="card-header">
@@ -28,22 +36,31 @@
                     </h5>
                 </div>
                 <div class="card-body">
+
                     <label class="form-label">Pilih Mode:</label>
                     <select id="mode" class="form-select form-select-lg">
-                        <option value="auto">Auto (Default)</option>
-                        <option value="tomat">Tomat</option>
-                        <option value="selada">Selada</option>
-                        <option value="bayam">Bayam</option>
+                        <?php foreach ($preset as $row): ?>
+                                <option value="<?= strtolower($row['jenis_tanaman']) ?>"
+                                    <?= $row['is_active'] == 1 ? 'selected' : '' ?>>
+                                    <?= ucfirst($row['jenis_tanaman']) ?>
+                                </option>
+                        <?php endforeach; ?>
                     </select>
 
                     <div class="alert alert-info mt-3">
-                        Mode akan otomatis mengatur suhu dan kelembaban tanah ideal.
+                        Mode akan otomatis mengatur suhu & kelembaban ideal.<br>
+                    </div>
+                    <div class="alert alert-info mt-3">
+
+                        <p>mode aktif : <?= $preset_active['jenis_tanaman'] ?></p>
+                        <p>suhu :<?= $preset_active['batas_suhu'] ?> °c</p>
+                        <p>kelembapan : <?= $preset_active['batas_soil'] ?>%</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- KONTROL TARGET -->
+        <!-- TARGET -->
         <div class="col-md-6">
             <div class="card shadow h-100">
                 <div class="card-header">
@@ -53,32 +70,37 @@
                 </div>
                 <div class="card-body">
 
+                    <!-- SUHU -->
                     <div class="mb-4">
                         <label class="form-label">
                             Target Suhu:
-                            <span id="suhuValue" class="badge bg-danger fs-6">30</span> °C
+                            <span id="suhuValue" class="badge bg-danger fs-6"><?= $preset_active['batas_suhu'] ?></span> °C
                         </label>
-                        <input type="range" id="suhuRange" class="form-range"
+                        <input type="range"
+                               id="suhuRange"
+                               class="form-range"
                                min="0" max="50" value="30">
                     </div>
 
+                    <!-- SOIL -->
                     <div class="mb-4">
                         <label class="form-label">
                             Kelembaban Tanah:
-                            <span id="soilValue" class="badge bg-success fs-6">50</span> %
+                            <span id="soilValue" class="badge bg-success fs-6"><?= $preset_active['batas_soil'] ?></span> %
                         </label>
-                        <input type="range" id="soilRange" class="form-range"
+                        <input type="range"
+                               id="soilRange"
+                               class="form-range"
                                min="0" max="100" value="50">
                     </div>
 
                     <div class="alert alert-warning">
-                        Slider dapat disesuaikan setelah preset diterapkan.
+                        Slider bisa disesuaikan manual setelah preset aktif.
                     </div>
 
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -88,13 +110,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const BASE_URL = '<?= BASE_URL ?>';
 
     const modeSelect = document.getElementById('mode');
-    const suhuRange = document.getElementById('suhuRange');
-    const soilRange = document.getElementById('soilRange');
-    const suhuValue = document.getElementById('suhuValue');
-    const soilValue = document.getElementById('soilValue');
+    const suhuRange  = document.getElementById('suhuRange');
+    const soilRange  = document.getElementById('soilRange');
+    const suhuValue  = document.getElementById('suhuValue');
+    const soilValue  = document.getElementById('soilValue');
 
     // =========================
-    // PRESET MODE
+    // PRESET TANAMAN
     // =========================
     const preset = {
         auto:   { suhu: 30, soil: 50 },
@@ -106,57 +128,67 @@ document.addEventListener('DOMContentLoaded', () => {
     function setSlider(suhu, soil) {
         suhuRange.value = suhu;
         soilRange.value = soil;
-        suhuValue.innerText = suhu;
-        soilValue.innerText = soil;
+        suhuValue.textContent = suhu;
+        soilValue.textContent = soil;
     }
 
-    // =========================
-    // LOAD STATUS
-    // =========================
     function loadStatus() {
         fetch(BASE_URL + 'sensor/getControlStatus')
-            .then(res => res.json())
+            .then(r => r.json())
             .then(data => {
-                if (!data?.response) return;
+                let mode = '<?= $preset_active['jenis_tanaman'] ?? 'auto' ?>';
+                let suhu = <?= $preset_active['batas_suhu'] ?? 30 ?>;
+                let soil = <?= $preset_active['batas_soil'] ?? 50 ?>;
 
-                const d = data.response;
-                modeSelect.value = d.mode ?? 'auto';
-                setSlider(d.batas_suhu, d.batas_soil);
+                if (data?.response) {
+                    const d = data.response;
+                    mode = d.mode ?? mode;
+                    suhu = d.batas_suhu ?? suhu;
+                    soil = d.batas_soil ?? soil;
+                }
+
+                modeSelect.value = mode;
+                setSlider(suhu, soil);
             })
             .catch(console.error);
     }
 
+
     // =========================
-    // SEND UPDATE
+    // KIRIM KE SERVER
     // =========================
     function sendUpdate() {
         const fd = new FormData();
         fd.append('mode', modeSelect.value);
-        fd.append('batas_suhu', suhuRange.value);
-        fd.append('batas_soil', soilRange.value);
+        // fd.append('batas_suhu', suhuRange.value);
+        // fd.append('batas_soil', soilRange.value);
 
         fetch(BASE_URL + 'sensor/setControlStatus', {
             method: 'POST',
             body: fd
-        })
-        .then(() => loadStatus())
-        .catch(console.error);
+        }).catch(console.error);
+        // console.log(mode);
     }
 
     // =========================
-    // EVENT MODE
+    // MODE CHANGE
     // =========================
     modeSelect.addEventListener('change', () => {
-        const p = preset[modeSelect.value];
-        setSlider(p.suhu, p.soil);
+        const mode = modeSelect.value;
+        // console.log(mode);
+
+        // if (preset[mode]) {
+        //     setSlider(preset[mode].suhu, preset[mode].soil);
+        // }
+
         sendUpdate();
     });
 
     // =========================
-    // EVENT SLIDER
+    // SLIDER MANUAL
     // =========================
-    suhuRange.addEventListener('input', () => suhuValue.innerText = suhuRange.value);
-    soilRange.addEventListener('input', () => soilValue.innerText = soilRange.value);
+    suhuRange.addEventListener('input', () => suhuValue.textContent = suhuRange.value);
+    soilRange.addEventListener('input', () => soilValue.textContent = soilRange.value);
 
     suhuRange.addEventListener('change', sendUpdate);
     soilRange.addEventListener('change', sendUpdate);

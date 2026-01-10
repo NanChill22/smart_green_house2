@@ -1,0 +1,1 @@
+http://127.0.0.1/smart_green_house/auth/verify?token=e770e60960474fd44f3bcc2c523885cfd8a0baaa222b3f8a2a067ce6ec2971a0

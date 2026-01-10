@@ -1,52 +1,61 @@
+
 <div class="container-fluid">
     <h3 class="mb-4">Halo, <?= htmlspecialchars($_SESSION['user_nama']) ?>!</h3>
     <h1 class="h2 mb-4"><?= htmlspecialchars($title) ?></h1>
 
     <!-- Status Saat Ini -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="card-title mb-0">Status Saat Ini</h5>
-        </div>
-        <div class="card-body">
-            <div class="row" id="sensor-data-container">
-                <?php if ($latestSensorData): ?>
-                    <div class="col-6 col-sm-6 col-md-2">
-                        <div class="stat-card text-center p-3 border rounded mb-2">
-                            <h4><i class="bi bi-thermometer-half text-danger"></i> Suhu</h4>
-                            <p class="fs-3" id="suhu"><?= htmlspecialchars(number_format($latestSensorData['suhu'], 1)) ?> °C</p>
-                        </div>
+<div class="card mb-4">
+    <div class="card-header text-center">
+        <h5 class="card-title mb-0">Status Saat Ini</h5>
+    </div>
+
+    <div class="card-body text-center">
+        <div class="row justify-content-center" id="sensor-data-container">
+            <?php if ($latestSensorData): ?>
+
+                <div class="col-6 col-sm-6 col-md-2">
+                    <div class="stat-card text-center p-3 border rounded mb-2">
+                        <h4><i class="bi bi-thermometer-half text-danger"></i> Suhu</h4>
+                        <p class="fs-3" id="suhu">
+                            <?= htmlspecialchars(number_format($latestSensorData['suhu'], 1)) ?> °C
+                        </p>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-2">
-                        <div class="stat-card text-center p-3 border rounded mb-2">
-                            <h4><i class="bi bi-moisture text-primary"></i> Kelembaban Udara</h4>
-                            <p class="fs-3" id="kelembaban"><?= htmlspecialchars(number_format($latestSensorData['kelembaban'], 1)) ?> %</p>
-                        </div>
+                </div>
+
+                <div class="col-6 col-sm-6 col-md-2">
+                    <div class="stat-card text-center p-3 border rounded mb-2">
+                        <h4><i class="bi bi-moisture text-primary"></i> Kelembaban Udara</h4>
+                        <p class="fs-3" id="kelembaban">
+                            <?= htmlspecialchars(number_format($latestSensorData['kelembaban'], 1)) ?> %
+                        </p>
                     </div>
-                    <div class="col-6 col-sm-6 col-md-2">
-                        <div class="stat-card text-center p-3 border rounded mb-2">
-                            <h4><i class="bi bi-water text-success"></i> Kelembaban Tanah</h4>
-                            <p class="fs-3" id="kelembaban-tanah"><?= htmlspecialchars(number_format($latestSensorData['kelembaban_tanah'], 1)) ?> %</p>
-                        </div>
+                </div>
+
+                <div class="col-6 col-sm-6 col-md-2">
+                    <div class="stat-card text-center p-3 border rounded mb-2">
+                        <h4><i class="bi bi-water text-success"></i> Kelembaban Tanah</h4>
+                        <p class="fs-3" id="kelembaban-tanah">
+                            <?= htmlspecialchars(number_format($latestSensorData['kelembaban_tanah'], 1)) ?> %
+                        </p>
                     </div>
-                     <!-- <div class="col-6 col-sm-6 col-md-2">
-                        <div class="stat-card text-center p-3 border rounded mb-2">
-                           <h4><i class="bi bi-gear" id="mode-icon"></i> Mode</h4>
-                            <p class="fs-3 text-capitalize" id="mode-status"><?= isset($mode) ? ( htmlspecialchars($mode) ? 'OTOMATIS' : 'MANUAL') : 'MANUAL' ?></p>
-                        </div>
-                    </div> -->
-                <?php else: ?>
-                    <div class="col" id="no-sensor-data">
-                        <div class="alert alert-info">Belum ada data sensor.</div>
-                    </div>
-                <?php endif; ?>
-            </div>
-             <?php if ($latestSensorData): ?>
-                 <small class="text-muted" id="last-updated">Data terakhir pada: <?= htmlspecialchars(date('d F Y H:i:s', strtotime($latestSensorData['created_at']))) ?></small>
+                </div>
+
             <?php else: ?>
-                 <small class="text-muted" id="last-updated"></small>
+                <div class="col-12 d-flex justify-content-center" id="no-sensor-data">
+                    <div class="alert alert-info">Belum ada data sensor.</div>
+                </div>
             <?php endif; ?>
         </div>
+
+        <?php if ($latestSensorData): ?>
+            <small class="text-muted d-block mt-2" id="last-updated">
+                Data terakhir pada:
+                <?= htmlspecialchars(date('d F Y H:i:s', strtotime($latestSensorData['created_at']))) ?>
+            </small>
+        <?php endif; ?>
     </div>
+</div>
+
 
     <!-- Grafik Data Historis -->
     <div class="card mb-4">

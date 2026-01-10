@@ -62,7 +62,7 @@ class User
         string $nama,
         string $email,
         string $password,
-        string $role = 'petani'
+        string $role = 'admin'
     ): int {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
@@ -126,15 +126,63 @@ class User
      * Hapus user
      * ===============================
      */
-    public function delete(int $id): bool
+    public function delete($id)
     {
-        $stmt = $this->db->prepare("
-            DELETE FROM users
-            WHERE id = :id
-        ");
+        $db = getDbConnection();
 
-        return $stmt->execute([
-            ':id' => $id
-        ]);
+        $stmt = $db->prepare("DELETE FROM users WHERE id = :id");
+        return $stmt->execute([':id' => $id]);
     }
+
+    /**
+ * ===============================
+ * Ambil user + password (KHUSUS internal)
+ * ===============================
+ */
+public function getUserWithPassword(int $id): ?array
+{
+    $stmt = $this->db->prepare("
+        SELECT id, password
+        FROM users
+        WHERE id = :id
+        LIMIT 1
+    ");
+
+    $stmt->execute([
+        ':id' => $id
+    ]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+   
+
+public function createWithVerification($nama, $email, $password, $role, $token)
+{
+    $hashed = password_hash($password, PASSWORD_DEFAULT);
+
+    $stmt = $this->db->prepare("
+        INSERT INTO users (nama, email, password, role, verification_token)
+        VALUES (:nama, :email, :password, :role, :token)
+    ");
+
+    return $stmt->execute([
+        ':nama'     => $nama,
+        ':email'    => $email,
+        ':password' => $hashed,
+        ':role'     => $role,
+        ':token'    => $token
+    ]);
+}
+
+public function verifyEmail(string $token): bool
+{
+    $stmt = $this->db->prepare("
+        UPDATE users
+        SET email_verified_at = NOW(), verification_token = NULL
+        WHERE verification_token = :token
+    ");
+
+    return $stmt->execute([':token' => $token]);
+}
+
 }

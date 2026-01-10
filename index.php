@@ -9,13 +9,15 @@ require_once __DIR__ . '/config/config.php';
 
 require_once __DIR__ . '/app/models/Sensor.php';
 require_once __DIR__ . '/app/models/KontrolLog.php';
-require_once __DIR__ . '/app/models/LaporanHarian.php';
+require_once __DIR__ . '/app/models/DeviceStatus.php';
+
+
 
 // Controllers
 require_once __DIR__ . '/app/controllers/AuthController.php';
 require_once __DIR__ . '/app/controllers/DashboardController.php';
-// require_once __DIR__ . '/app/controllers/PetaniController.php';
 require_once __DIR__ . '/app/controllers/SensorController.php';
+require_once __DIR__ . '/app/helpers/csrf.php';
 
 
 // Simple router based on REQUEST_URI

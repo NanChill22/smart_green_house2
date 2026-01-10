@@ -3,14 +3,12 @@
 class DashboardController
 {
     private $sensorModel;
-    private $laporanHarianModel;
-
+    private DeviceStatus $Device;
     public function __construct()
     {
         $this->checkAuth();
-
         $this->sensorModel = new Sensor();
-        $this->laporanHarianModel = new LaporanHarian();
+        $this->Device = new DeviceStatus('smart_green_house');
     }
 
     private function checkAuth()
@@ -31,27 +29,11 @@ class DashboardController
 
     public function index()
     {
-        // Generate laporan harian sekali di dashboard
-        $this->laporanHarianModel->generateTodayReport();
-
-        $data = [
+        view('dashboard', [
             'latestSensorData' => $this->sensorModel->getLatestLog(),
             'latestDeviceStatus' => $this->sensorModel->getDeviceLog(),
             'historicalData' => $this->sensorModel->getHistoricalData(7),
-            // 'dailyReports' => $this->laporanHarianModel->findAll(),
             'title' => 'Dashboard'
-        ];
-
-        view('dashboard', $data);
-    }
-
-    /* ================= LAPORAN ================= */
-
-    public function laporanHarian()
-    {
-        view('laporan_harian', [
-            'reports' => $this->laporanHarianModel->findAll('DESC'),
-            'title' => 'Laporan Harian'
         ]);
     }
 
@@ -60,14 +42,29 @@ class DashboardController
     public function kontrolSensor()
     {
         $controlStatus = $this->fetchJson(BASE_URL . 'sensor/getControlStatus');
-
         $kontrolLog = new KontrolLog();
+        // new DeviceStatus('smart_green_house');
 
         view('kontrol_sensor', [
             'latestSensorData' => $this->sensorModel->getLatestLog(),
             'history' => $kontrolLog->findAll(10),
             'controlStatus' => $controlStatus,
+            'preset' => $this->sensorModel->getAllPreset(),
+            'preset_active' =>$this->Device->getTanamanActive(),
             'title' => 'Kontrol Sensor & Aktuator'
+        ]);
+    }
+
+    public function tambahTanaman()
+    {
+        view('tambah_tanaman', [
+            'title' => 'tambah tanaman'
+        ]);
+    }
+    public function hapusTanaman()
+    {
+        view('hapus_tanaman', [
+            'title' => 'hapus_tanaman'
         ]);
     }
 
@@ -84,7 +81,7 @@ class DashboardController
 
         view('profile', [
             'user' => $user,
-            'title' => 'Ubah Profil'
+            'title' => 'Profil Saya'
         ]);
     }
 
@@ -118,7 +115,7 @@ class DashboardController
             view('profile', [
                 'user' => $userModel->findById($userId),
                 'errors' => $errors,
-                'title' => 'Ubah Profil'
+                'title' => 'Profil Saya'
             ]);
             return;
         }
@@ -134,34 +131,35 @@ class DashboardController
         exit;
     }
 
-    /* ================= EXPORT ================= */
+    /* ================= HAPUS AKUN ================= */
 
-    public function exportCsv()
+    public function hapusAkun()
     {
-        $reports = $this->laporanHarianModel->findAll('ASC');
-
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=laporan_' . date('Y-m-d') . '.csv');
-
-        $out = fopen('php://output', 'w');
-
-        fputcsv($out, [
-            'Tanggal', 'Suhu Rata', 'Kelembaban Rata',
-            'Pompa (menit)', 'Kipas (menit)', 'Tanaman'
-        ]);
-
-        foreach ($reports as $r) {
-            fputcsv($out, [
-                $r['tanggal'],
-                $r['suhu_rata'],
-                $r['kelembaban_rata'],
-                $r['pompa_durasi'],
-                $r['kipas_durasi'],
-                $r['jenis_tanaman']
-            ]);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . 'dashboard/profile');
+            exit;
         }
 
-        fclose($out);
+        $userId = $_SESSION['user_id'];
+        $password = $_POST['password'] ?? '';
+
+        // if ($password === '') {
+        //     header('Location: ' . BASE_URL . 'dashboard/profile?error=Password wajib diisi');
+        //     exit;
+        // }
+
+        $userModel = new User();
+        $user = $userModel->getUserWithPassword($userId);
+
+        if (!$user || !password_verify($password, $user['password'])) {
+            header('Location: ' . BASE_URL . 'dashboard/profile?error=Password salah');
+            exit;
+        }
+
+        $userModel->delete($userId);
+        session_destroy();
+
+        header('Location: ' . BASE_URL . 'auth/login?deleted=1');
         exit;
     }
 }

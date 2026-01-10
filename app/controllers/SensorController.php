@@ -8,13 +8,15 @@ class SensorController
     private $sensorModel;
     private $kontrolLogModel;
     private $deviceStatusModel; // Tambahkan ini
+    private DeviceStatus $Device;
 
     public function __construct()
     {
         $this->pdo = getDbConnection(); // Inisialisasi koneksi DB
         $this->sensorModel = new Sensor();
         $this->kontrolLogModel = new KontrolLog();
-        // $this->deviceStatusModel = new DeviceStatus($this->pdo); // Teruskan koneksi DB ke model baru
+        $this->Device = new DeviceStatus('smart_green_house');
+        // $this->deviceStatusModel = new DeviceStatus(); // Teruskan koneksi DB ke model baru
     }
 
     public function index() {
@@ -62,19 +64,15 @@ class SensorController
                 $response['kipas']      = (int)$status['kipas'];
                 $response['pompa']      = (int)$status['pompa'];
             } else {
-                echo json_encode([
-                    'mode'       => 'auto',
-                    'batas_suhu' => 30,
-                    'batas_soil' => 40,
-                    'kipas'      => 0,
-                    'pompa'      => 0
-                ]);
+                $response = [
+                    'mode' => 'tidak ada settingan yang aktif'
+                ];
             }            
         } catch (PDOException $e) {
             echo " <script>console_log( ".$e->getMessage(). ")</script>";
         }
-        echo json_encode([$response
-            ]);
+        // var_dump($response);die();
+        echo json_encode($response);
     }
     public function setControlStatus() {
         header("Content-Type: application/json");
@@ -84,19 +82,15 @@ class SensorController
             echo json_encode(["status" => "error", "message" => "DB connect error"]);
             exit;
         }
-        $mode        = $_POST["mode"] ?? null;
-        // $kipas       = $_POST["kipas"] ?? null;
-        // $pompa       = $_POST["pompa"] ?? null;
-        // $batas_suhu  = $_POST["batas_suhu"] ?? null;
-        // $batas_soil  = $_POST["batas_soil"] ?? null;
+        $mode        = $_POST["mode"] ?? 'auto';
         if ($mode != 'auto') {
-            $sql ="UPDATE control_settings SET is_active = 1 WHERE mode = '$mode'";
-            $conn->query("UPDATE control_settings SET is_active = 0 WHERE mode != '$mode'");
+            $sql ="UPDATE control_settings SET is_active = 1 WHERE jenis_tanaman = '$mode'";
+            $conn->query("UPDATE control_settings SET is_active = 0 WHERE jenis_tanaman != '$mode'");
         } else {         
             $sql = "UPDATE control_settings SET
             is_active = 1
-            WHERE mode = 'auto'";
-            $conn->query("UPDATE control_settings SET is_active = 0 WHERE mode != 'auto'");
+            WHERE jenis_tanaman = 'auto'";
+            $conn->query("UPDATE control_settings SET is_active = 0 WHERE jenis_tanaman != 'auto'");
         }        
         if ($conn->query($sql)) {
             echo json_encode([
@@ -108,6 +102,60 @@ class SensorController
         }
         $conn->close();
     }
+    public function tambahTanaman() 
+    {
+        // if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $namaTanaman = trim($_POST['nama_tanaman'] ?? '');
+            $batasSoil = trim($_POST['batas_soil'] ?? '');
+            $batasSuhu = $_POST['batas_suhu'] ?? '';
+            $errors = [];
+    
+            if (!$namaTanaman || !$batasSoil || !$batasSuhu) {
+                    $errors[] = 'Semua field wajib diisi.';
+                }
+            $this->Device->createTanaman($namaTanaman, $batasSuhu, $batasSoil);
+            header('Location: ' . BASE_URL . 'dashboard/kontrolsensor');
+                exit;
+        // }
+    }
+
+    public function hapusTanaman() 
+    {
+        $device = new DeviceStatus(getDbConnection());
+        $tanamans = $device->getAllTanaman();
+
+        require __DIR__ . '/../views/sensor/hapus_tanaman.php';
+    }
+    public function hapusTanamanSubmit() 
+    {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $id = $_POST['tanaman_id'] ?? null;
+
+        if ($id) {
+            $device = new DeviceStatus(getDbConnection());
+            $device->hapusTanamanById((int)$id);
+        }
+
+        header('Location: ' . BASE_URL . 'dashboard/kontrolsensor');
+        exit;
+    }
+    }
+    // public function hapusTanaman()
+    // {
+    //     $device = new DeviceStatus(getDbConnection());
+    //     $tanamans = $device->getAllTanaman();
+        
+    //      require __DIR__ . '/../views/sensor/hapus_tanaman.php';
+    //     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    //         $id = $_POST['hapus_tanaman'] ?? null;
+    //         if ($id) {
+    //             $device->hapusTanamanById($id);
+    //             header('Location: ' . BASE_URL . 'dashboard/kontrolsensor');
+    //             exit;
+    //         }
+    //     }
+    // }
+
     public function log() {
         // Hanya izinkan metode POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

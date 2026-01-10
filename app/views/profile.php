@@ -70,8 +70,17 @@
         <div class="card-body">
             <h6 class="card-title text-danger">Hapus Akun Anda</h6>
             <p>Tindakan ini bersifat permanen dan tidak dapat diurungkan. Seluruh data yang terkait dengan akun Anda akan dihapus.</p>
-            <form action="<?= BASE_URL ?>dashboard/deleteAccount" method="POST" onsubmit="return confirm('PERINGATAN: Apakah Anda benar-benar yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.');">
-                <button type="submit" class="btn btn-danger">Hapus Akun Saya Secara Permanen</button>
+            <form action="<?= BASE_URL ?>dashboard/hapusAkun" method="POST" onsubmit="return confirm('PERINGATAN: Apakah Anda benar-benar yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.');">
+                <div class="mb-3">
+                        <label for="password=akun" class="form-label">Password Baru</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password=akun" name="password">
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password=akun', this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Hapus Akun Saya Secara Permanen</button>
             </form>
         </div>
     </div>
