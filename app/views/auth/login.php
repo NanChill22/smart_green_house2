@@ -81,9 +81,9 @@
                     <button type="submit" class="btn btn-success">Login</button>
                 </div>
             </form>
-            <div class="text-center mt-4">
+            <!-- <div class="text-center mt-4">
                 <p class="text-muted">Belum punya akun? <a href="<?= BASE_URL ?>auth/register">Daftar di sini</a></p>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
